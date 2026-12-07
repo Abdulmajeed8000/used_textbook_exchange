@@ -1,8 +1,85 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model IEnumerable<Book>
+@{
+    ViewData["Title"] = "الرئيسية";
+    ViewData["Active"] = "home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@section Head {
+    <style>
+        .hero-section {
+            background-color: #f4f7f6;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #2c3e50;
+        }
+    </style>
+}
+
+<article class="hero-section">
+    <h1 style="color: #2c3e50; font-size: 28px;">مرحباً بكم في منصة تبادل الكتب الجامعية</h1>
+    <p>منصة مخصصة لطلاب الجامعة لبيع وشراء الكتب المستعملة بكل سهولة وبدون وسيط.</p>
+
+    <a href="#available-books" class="btn-primary">تصفح الكتب المتاحة حالياً ↓</a>
+</article>
+
+<section class="features-section">
+    <h2>مميزات المنصة للطلاب:</h2>
+    <ul>
+        <li>توفير المال عند شراء الكتب المستعملة بأسعار رمزية.</li>
+        <li>الاستفادة المالية من الكتب القديمة بعد الانتهاء من المواد.</li>
+        <li>التواصل المباشر مع زميلك في الجامعة عبر البريد أو الجوال.</li>
+    </ul>
+</section>
+
+<section id="available-books" class="table-section">
+    <h2>قائمة الكتب المتاحة للبيع</h2>
+    <p>يمكنك التواصل مع البائع مباشرة عبر الايميل الموضح في الجدول لتنسيق الاستلام:</p>
+
+    <form asp-controller="Home" asp-action="Index" method="get" class="search-form">
+        <input type="text" name="searchBook" value="@ViewBag.SearchBook" placeholder="ابحث باسم الكتاب أو رمز المادة (مثال: CPIS-358)">
+        <input type="submit" value="بحث" class="btn-primary">
+        @if (ViewBag.SearchBook != null)
+        {
+            <a asp-controller="Home" asp-action="Index">عرض كل الكتب</a>
+        }
+    </form>
+
+    @if (Model.Count() == 0)
+    {
+        <p>لا توجد كتب مطابقة حالياً.</p>
+    }
+    else
+    {
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>اسم الكتاب</th>
+                    <th>رمز المادة</th>
+                    <th>حالة الكتاب</th>
+                    <th>السعر (SAR)</th>
+                    <th>ايميل التواصل</th>
+                    <th>رقم الجوال</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int row = 0;
+                }
+                @foreach (var book in Model)
+                {
+                    <tr class="@(row % 2 == 1 ? "alt-row" : "")">
+                        <td>@book.Title</td>
+                        <td>@book.CourseCode</td>
+                        <td>@book.Condition</td>
+                        <td>@book.Price</td>
+                        <td><a href="mailto:@book.SellerEmail">@book.SellerEmail</a></td>
+                        <td>@(book.SellerPhone ?? "-")</td>
+                        <td class="action-links"><a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id">التفاصيل</a></td>
+                    </tr>
+                    row++;
+                }
+            </tbody>
+        </table>
+    }
+</section>

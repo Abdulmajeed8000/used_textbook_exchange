@@ -1,0 +1,52 @@
+﻿@model IEnumerable<Book>
+@{
+    ViewData["Title"] = "كتبي";
+    ViewData["Active"] = "mybooks";
+}
+
+<section class="table-section">
+    <h2>كتبي المعروضة للبيع</h2>
+    <p>
+        هذه الكتب التي أضفتها، ويمكنك تعديلها أو حذفها.
+        <a asp-controller="Books" asp-action="Create" class="btn-primary">إضافة كتاب جديد</a>
+    </p>
+
+    @if (Model.Count() == 0)
+    {
+        <p>لم تقم بإضافة أي كتاب بعد.</p>
+    }
+    else
+    {
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>اسم الكتاب</th>
+                    <th>رمز المادة</th>
+                    <th>حالة الكتاب</th>
+                    <th>السعر (SAR)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int row = 0;
+                }
+                @foreach (var book in Model)
+                {
+                    <tr class="@(row % 2 == 1 ? "alt-row" : "")">
+                        <td>@book.Title</td>
+                        <td>@book.CourseCode</td>
+                        <td>@book.Condition</td>
+                        <td>@book.Price</td>
+                        <td class="action-links">
+                            <a asp-action="Details" asp-route-id="@book.Id">التفاصيل</a>
+                            <a asp-action="Edit" asp-route-id="@book.Id">تعديل</a>
+                            <a asp-action="Delete" asp-route-id="@book.Id">حذف</a>
+                        </td>
+                    </tr>
+                    row++;
+                }
+            </tbody>
+        </table>
+    }
+</section>

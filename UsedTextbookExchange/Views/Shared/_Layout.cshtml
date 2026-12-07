@@ -1,49 +1,71 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - UsedTextbookExchange</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/UsedTextbookExchange.styles.css" asp-append-version="true" />
+    <title>@ViewData["Title"] - منصة تبادل الكتب الجامعية</title>
+
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+
+    <script src="~/js/validation.js" asp-append-version="true"></script>
+    <script src="~/js/banner.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Head", required: false)
 </head>
+
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">UsedTextbookExchange</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+    @{
+        string? sellerName = Context.Session.GetString("SellerName");
+        string? active = ViewData["Active"] as string;
+    }
+
+    <header class="navbar">
+        <div class="logo">
+            <a asp-controller="Home" asp-action="About">
+                <img src="~/images/logo.png" alt="شعار منصة تبادل الكتب الجامعية" width="44" height="44">
+                <span>كتب المستعملة</span>
+            </a>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a asp-controller="Home" asp-action="Index" class="@(active == "home" ? "active" : "")">الرئيسية</a></li>
+                <li><a asp-controller="Books" asp-action="Create" class="@(active == "sell" ? "active" : "")">إضافة كتاب للبيع</a></li>
+                <li><a asp-controller="Home" asp-action="About" class="@(active == "about" ? "active" : "")">عن الموقع</a></li>
+                @if (sellerName == null)
+                {
+                    <li><a asp-controller="Account" asp-action="Login" class="@(active == "login" ? "active" : "")">تسجيل الدخول</a></li>
+                    <li><a asp-controller="Account" asp-action="Signup" class="@(active == "signup" ? "active" : "")">إنشاء حساب</a></li>
+                }
+                else
+                {
+                    <li><a asp-controller="Books" asp-action="Index" class="@(active == "mybooks" ? "active" : "")">كتبي</a></li>
+                    <li><a asp-controller="Account" asp-action="Index" class="@(active == "account" ? "active" : "")">حسابي</a></li>
+                    <li><a asp-controller="Account" asp-action="Logout">تسجيل الخروج</a></li>
+                }
+            </ul>
         </nav>
     </header>
+
     <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+
+        <div class="banner">
+            <a asp-controller="Home" asp-action="About">
+                <img src="~/images/banner.jpg" alt="منصة تبادل الكتب الجامعية - عن المنصة" id="bannerImg"
+                     width="900" height="300" style="border-radius: 12px;"
+                     onmouseover="highlightBanner()" onmouseout="resetBanner()">
+            </a>
+            <p id="bannerText" style="color: #2c3e50;">منصة تبادل الكتب الجامعية المستعملة</p>
+        </div>
+
+        @RenderBody()
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - UsedTextbookExchange - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
+    <footer>
+        <p class="site-footer">&copy; 2026 جميع الحقوق محفوظة - مشروع CPIS 358</p>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>

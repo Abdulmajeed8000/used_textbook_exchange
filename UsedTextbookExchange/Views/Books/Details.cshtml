@@ -1,0 +1,36 @@
+﻿@model Book
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["Active"] = "home";
+
+    bool isOwner = Context.Session.GetString("SellerEmail") == Model.SellerEmail;
+}
+
+<section class="form-card">
+    <h2 style="text-align: center;">@Model.Title</h2>
+
+    <table class="styled-table">
+        <tbody>
+            <tr><th>اسم المؤلف</th><td>@(Model.Author ?? "-")</td></tr>
+            <tr class="alt-row"><th>رمز المادة</th><td>@Model.CourseCode</td></tr>
+            <tr><th>حالة الكتاب</th><td>@Model.Condition</td></tr>
+            <tr class="alt-row"><th>السعر (SAR)</th><td>@Model.Price</td></tr>
+            <tr><th>ملاحظات</th><td>@(Model.Notes ?? "-")</td></tr>
+        </tbody>
+    </table>
+
+    <h3>التواصل مع البائع</h3>
+    <ul>
+        <li>البريد الإلكتروني: <a href="mailto:@Model.SellerEmail">@Model.SellerEmail</a></li>
+        <li>رقم الجوال: @(Model.SellerPhone ?? "غير متوفر")</li>
+    </ul>
+
+    <p style="text-align: center;">
+        @if (isOwner)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-primary">تعديل</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn-danger">حذف</a>
+        }
+        <a asp-controller="Home" asp-action="Index">العودة إلى قائمة الكتب</a>
+    </p>
+</section>

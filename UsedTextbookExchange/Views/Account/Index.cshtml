@@ -1,0 +1,29 @@
+﻿@{
+    ViewData["Title"] = "حسابي";
+    ViewData["Active"] = "account";
+
+    var cookies = Context.Request.Cookies;
+}
+
+<section class="form-card">
+    <h2 style="text-align: center;">مرحباً، @ViewBag.sessionName</h2>
+
+    <h3>Session</h3>
+    <ul>
+        <li>اسم البائع: @ViewBag.sessionName</li>
+        <li>البريد الإلكتروني: @ViewBag.sessionEmail</li>
+    </ul>
+
+    <h3>Cookies</h3>
+    <ul>
+        @foreach (var c in cookies)
+        {
+            <li>@c.Key : @c.Value</li>
+        }
+    </ul>
+
+    <p style="text-align: center;">
+        <a asp-controller="Books" asp-action="Index" class="btn-primary">كتبي</a>
+        <a asp-controller="Account" asp-action="Logout" class="btn-danger">تسجيل الخروج</a>
+    </p>
+</section>

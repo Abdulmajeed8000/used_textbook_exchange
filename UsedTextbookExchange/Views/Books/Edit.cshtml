@@ -1,0 +1,125 @@
+﻿@model Book
+@{
+    ViewData["Title"] = "تعديل كتاب";
+    ViewData["Active"] = "mybooks";
+
+    string[] conditions = { "جديد", "ممتاز (كالجديد)", "جيد جداً", "جيد", "مستعمل" };
+}
+
+@section Head {
+    <style>
+        .form-note {
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        .btn-row {
+            text-align: center;
+        }
+
+            .btn-row input {
+                width: auto;
+                padding: 10px 30px;
+                margin: 0 5px;
+            }
+    </style>
+
+    <script type="text/javascript">
+        function checkPrice(fieldId, errorId) {
+            var price = parseInt(document.getElementById(fieldId).value);
+
+            if (checkRequired(fieldId, errorId) == false) {
+                return false;
+            } else {
+                if (price < 0 || price > 1000) {
+                    showError(fieldId, errorId, "السعر يجب أن يكون بين 0 و 1000");
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        }
+
+        function validate() {
+            return checkPrice('price', 'priceError');
+        }
+    </script>
+}
+
+<section class="form-card">
+    <h2 style="text-align: center;">تعديل بيانات الكتاب</h2>
+
+    @if (ViewBag.Error != null)
+    {
+        <p class="server-error">@ViewBag.Error</p>
+    }
+
+    <form asp-controller="Books" asp-action="Edit" asp-route-id="@Model.Id" method="post" onsubmit="return validate()">
+        <input type="hidden" name="Id" value="@Model.Id">
+
+        <div class="form-group">
+            <label for="bookTitle">اسم الكتاب <span class="required">*</span></label>
+            <input type="text" id="bookTitle" name="Title" maxlength="100" required value="@Model.Title"
+                   onblur="checkRequired('bookTitle', 'bookTitleError')">
+            <span id="bookTitleError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="author">اسم المؤلف</label>
+            <input type="text" id="author" name="Author" maxlength="60" value="@Model.Author">
+        </div>
+
+        <div class="form-group">
+            <label for="courseCode">رمز المادة <span class="required">*</span></label>
+            <input type="text" id="courseCode" name="CourseCode" required value="@Model.CourseCode"
+                   onblur="checkRequired('courseCode', 'courseCodeError')" pattern="[A-Z]{4}-[0-9]{3}">
+            <span id="courseCodeError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="condition">حالة الكتاب <span class="required">*</span></label>
+            <select id="condition" name="Condition" required onblur="checkRequired('condition', 'conditionError')">
+                @foreach (var c in conditions)
+                {
+                    if (Model.Condition == c)
+                    {
+                        <option value="@c" selected>@c</option>
+                    }
+                    else
+                    {
+                        <option value="@c">@c</option>
+                    }
+                }
+            </select>
+            <span id="conditionError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="price">السعر (SAR) <span class="required">*</span></label>
+            <input type="number" id="price" name="Price" min="0" max="1000" step="1" required
+                   value="@Model.Price" onblur="checkPrice('price', 'priceError')">
+            <span id="priceError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="sellerPhone">رقم الجوال (اختياري)</label>
+            <input type="tel" id="sellerPhone" name="SellerPhone" value="@Model.SellerPhone" pattern="05[0-9]{8}">
+        </div>
+
+        <div class="form-group">
+            <label for="notes">ملاحظات (اختياري)</label>
+            <textarea id="notes" name="Notes" rows="4" cols="40">@Model.Notes</textarea>
+        </div>
+
+        <div class="form-group btn-row">
+            <input type="submit" value="حفظ التعديلات" class="btn-primary">
+        </div>
+
+        <p class="form-note"><a asp-controller="Books" asp-action="Index">العودة إلى كتبي</a></p>
+
+    </form>
+</section>

@@ -1,0 +1,23 @@
+﻿@model Book
+@{
+    ViewData["Title"] = "حذف كتاب";
+    ViewData["Active"] = "mybooks";
+}
+
+<section class="form-card">
+    <h2 style="text-align: center;">هل أنت متأكد من حذف هذا الكتاب؟</h2>
+
+    <table class="styled-table">
+        <tbody>
+            <tr><th>اسم الكتاب</th><td>@Model.Title</td></tr>
+            <tr class="alt-row"><th>رمز المادة</th><td>@Model.CourseCode</td></tr>
+            <tr><th>حالة الكتاب</th><td>@Model.Condition</td></tr>
+            <tr class="alt-row"><th>السعر (SAR)</th><td>@Model.Price</td></tr>
+        </tbody>
+    </table>
+
+    <form asp-controller="Books" asp-action="Delete" asp-route-id="@Model.Id" method="post" style="text-align: center;">
+        <input type="submit" value="نعم، احذف الكتاب" class="btn-danger">
+        <a asp-controller="Books" asp-action="Index">إلغاء</a>
+    </form>
+</section>

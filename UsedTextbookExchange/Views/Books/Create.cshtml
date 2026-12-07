@@ -1,0 +1,143 @@
+﻿@model Book
+@{
+    ViewData["Title"] = "إضافة كتاب للبيع";
+    ViewData["Active"] = "sell";
+}
+
+@section Head {
+    <style>
+        .form-note {
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .choice-group label {
+            display: inline;
+            font-weight: normal;
+            margin-left: 15px;
+        }
+
+        .choice-group input {
+            width: auto;
+        }
+
+        .form-group textarea {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        .btn-row {
+            text-align: center;
+        }
+
+            .btn-row input {
+                width: auto;
+                padding: 10px 30px;
+                margin: 0 5px;
+            }
+    </style>
+
+    <script type="text/javascript">
+        function checkPrice(fieldId, errorId) {
+            var price = parseInt(document.getElementById(fieldId).value);
+
+            if (checkRequired(fieldId, errorId) == false) {
+                return false;
+            } else {
+                if (price < 0 || price > 1000) {
+                    showError(fieldId, errorId, "السعر يجب أن يكون بين 0 و 1000");
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        }
+
+        function validate() {
+            return checkPrice('price', 'priceError');
+        }
+    </script>
+}
+
+<section class="form-card layer-box">
+    <span class="layer-label" style="top: -12px;">الإضافة مجانية</span>
+    <h2 style="text-align: center;">إضافة كتاب للبيع</h2>
+    <p class="form-note">أدخل بيانات كتابك ليظهر في قائمة الكتب المتاحة في الصفحة الرئيسية.</p>
+    <p class="form-note">سيظهر بريدك <strong>@Context.Session.GetString("SellerEmail")</strong> للمشترين للتواصل معك.</p>
+
+    @if (ViewBag.Error != null)
+    {
+        <p class="server-error">@ViewBag.Error</p>
+    }
+
+    <form asp-controller="Books" asp-action="Create" method="post" onsubmit="return validate()">
+
+        <div class="form-group">
+            <label for="bookTitle">اسم الكتاب <span class="required">*</span></label>
+            <input type="text" id="bookTitle" name="Title" maxlength="100" required value="@Model?.Title"
+                   onblur="checkRequired('bookTitle', 'bookTitleError')" placeholder="مثال: Database Concepts">
+            <span id="bookTitleError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="author">اسم المؤلف</label>
+            <input type="text" id="author" name="Author" maxlength="60" value="@Model?.Author" placeholder="مثال: David Kroenke">
+        </div>
+
+        <div class="form-group">
+            <label for="courseCode">رمز المادة <span class="required">*</span></label>
+            <input type="text" id="courseCode" name="CourseCode" list="courses" required placeholder="CPIS-358"
+                   value="@Model?.CourseCode" onblur="checkRequired('courseCode', 'courseCodeError')" pattern="[A-Z]{4}-[0-9]{3}">
+            <datalist id="courses">
+                <option value="CPIS-210"></option>
+                <option value="CPIS-220"></option>
+                <option value="CPIS-240"></option>
+                <option value="CPIS-250"></option>
+                <option value="CPIS-334"></option>
+                <option value="CPIS-358"></option>
+            </datalist>
+            <span id="courseCodeError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="condition">حالة الكتاب <span class="required">*</span></label>
+            <select id="condition" name="Condition" required onblur="checkRequired('condition', 'conditionError')">
+                <option value="">-- اختر حالة الكتاب --</option>
+                <option value="جديد">جديد</option>
+                <option value="ممتاز (كالجديد)">ممتاز (كالجديد)</option>
+                <option value="جيد جداً">جيد جداً</option>
+                <option value="جيد">جيد</option>
+                <option value="مستعمل">مستعمل</option>
+            </select>
+            <span id="conditionError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="price">السعر (SAR) <span class="required">*</span></label>
+            <input type="number" id="price" name="Price" min="0" max="1000" step="1" required placeholder="50"
+                   value="@Model?.Price" onblur="checkPrice('price', 'priceError')">
+            <span id="priceError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="sellerPhone">رقم الجوال (اختياري، يظهر للمشترين)</label>
+            <input type="tel" id="sellerPhone" name="SellerPhone" value="@Model?.SellerPhone" placeholder="05XXXXXXXX" pattern="05[0-9]{8}">
+        </div>
+
+        <div class="form-group">
+            <label for="notes">ملاحظات (اختياري)</label>
+            <textarea id="notes" name="Notes" rows="4" cols="40"
+                      placeholder="مثال: يحتوي على تحديد بسيط، أو مكان التسليم المفضل">@Model?.Notes</textarea>
+        </div>
+
+        <div class="form-group choice-group">
+            <input type="checkbox" id="confirm" name="confirm" value="yes" required>
+            <label for="confirm">أؤكد أن بيانات الكتاب صحيحة وأن الكتاب ملكي <span class="required">*</span></label>
+        </div>
+
+        <div class="form-group btn-row">
+            <input type="submit" value="إضافة الكتاب" class="btn-primary">
+            <input type="reset" value="مسح الحقول" class="btn-primary">
+        </div>
+
+    </form>
+</section>

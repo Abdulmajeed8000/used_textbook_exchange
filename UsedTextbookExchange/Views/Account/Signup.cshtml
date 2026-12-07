@@ -1,0 +1,201 @@
+﻿@model Seller
+@{
+    ViewData["Title"] = "إنشاء حساب بائع";
+    ViewData["Active"] = "signup";
+
+    string[] majorValues = { "IS", "CS", "IT", "other" };
+    string[] majorNames = { "نظم المعلومات", "علوم الحاسبات", "تقنية المعلومات", "أخرى" };
+    string[] yearNames = { "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة" };
+
+    int selectedYear = 1;
+    if (Model != null && Model.Year > 0)
+    {
+        selectedYear = Model.Year;
+    }
+}
+
+@section Head {
+    <style>
+        .choice-group label {
+            display: inline;
+            font-weight: normal;
+            margin-left: 15px;
+        }
+
+        .choice-group input {
+            width: auto;
+        }
+
+        .form-note {
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .btn-row {
+            text-align: center;
+        }
+
+            .btn-row input {
+                width: auto;
+                padding: 10px 30px;
+                margin: 0 5px;
+            }
+    </style>
+
+    <script type="text/javascript">
+        function checkPassword(fieldId, errorId) {
+            var password = document.getElementById(fieldId).value;
+
+            if (checkRequired(fieldId, errorId) == false) {
+                return false;
+            } else {
+                var hasLower = false;
+                var hasUpper = false;
+                var hasNumber = false;
+
+                for (var i = 0; i < password.length; i++) {
+                    var ch = password.charAt(i);
+
+                    if (ch >= "a" && ch <= "z") {
+                        hasLower = true;
+                    } else if (ch >= "A" && ch <= "Z") {
+                        hasUpper = true;
+                    } else if (ch >= "0" && ch <= "9") {
+                        hasNumber = true;
+                    }
+                }
+                if (hasLower == false || hasNumber == false || hasUpper == false || password.length < 8) {
+                    showError(fieldId, errorId, "كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حرف كبير وحرف صغير ورقم");
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        }
+
+        function checkPasswordMatch(passwordId, confirmPasswordId, errorId) {
+            var password = document.getElementById(passwordId).value;
+            var confirmPassword = document.getElementById(confirmPasswordId).value;
+            if (checkRequired(confirmPasswordId, errorId) == false) {
+                return false;
+            } else {
+                if (password != confirmPassword) {
+                    showError(confirmPasswordId, errorId, "كلمتا المرور غير متطابقتين");
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        }
+
+        function validate() {
+            var passwordOk = checkPassword('password', 'passwordError');
+            var matchOk = checkPasswordMatch('password', 'confirmPassword', 'confirmPasswordError');
+
+            if (passwordOk == true && matchOk == true) {
+                return true;
+            } else {
+                return false;
+            }
+        }
+    </script>
+}
+
+<section class="form-card layer-box">
+    <span class="layer-label" style="top: -12px;">للبائعين فقط</span>
+    <h2 style="text-align: center;">إنشاء حساب بائع</h2>
+    <p class="form-note">الحساب مطلوب فقط لمن يريد عرض كتبه للبيع.</p>
+    <p class="form-note">
+        تريد الشراء فقط؟ لا تحتاج إلى حساب، تواصل مع البائع مباشرة من
+        <a asp-controller="Home" asp-action="Index">قائمة الكتب المتاحة</a>.
+    </p>
+
+    @if (ViewBag.Error != null)
+    {
+        <p class="server-error">@ViewBag.Error</p>
+    }
+
+    <form asp-controller="Account" asp-action="Signup" method="post" onsubmit="return validate()">
+
+        <div class="form-group">
+            <label for="fullName">الاسم الكامل <span class="required">*</span></label>
+            <input type="text" id="fullName" name="FullName" maxlength="50" required value="@Model?.FullName"
+                   placeholder="مثال: محمد أحمد" onblur="checkRequired('fullName', 'fullNameError')">
+            <span id="fullNameError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="email">البريد الإلكتروني الجامعي (يظهر للمشترين) <span class="required">*</span></label>
+            <input type="email" id="email" name="Email" required value="@Model?.Email"
+                   placeholder="example@kau.edu.sa" onblur="checkRequired('email', 'emailError')">
+            <span id="emailError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="password">كلمة المرور <span class="required">*</span></label>
+            <input type="password" id="password" name="Password" required
+                   onblur="checkPassword('password', 'passwordError')">
+            <span id="passwordError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">تأكيد كلمة المرور <span class="required">*</span></label>
+            <input type="password" id="confirmPassword" name="confirmPassword" required
+                   onblur="checkPasswordMatch('password', 'confirmPassword', 'confirmPasswordError')">
+            <span id="confirmPasswordError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="major">التخصص <span class="required">*</span></label>
+            <select id="major" name="Major" required onblur="checkRequired('major', 'majorError')">
+                <option value="">-- اختر التخصص --</option>
+                @for (int i = 0; i < majorValues.Length; i++)
+                {
+                    if (Model != null && Model.Major == majorValues[i])
+                    {
+                        <option value="@majorValues[i]" selected>@majorNames[i]</option>
+                    }
+                    else
+                    {
+                        <option value="@majorValues[i]">@majorNames[i]</option>
+                    }
+                }
+            </select>
+            <span id="majorError" class="error-msg"></span>
+        </div>
+
+        <div class="form-group choice-group">
+            <p><strong>المستوى الدراسي:</strong></p>
+            @for (int y = 1; y <= 5; y++)
+            {
+                if (y == selectedYear)
+                {
+                    <input type="radio" id="year@(y)" name="Year" value="@y" checked>
+                }
+                else
+                {
+                    <input type="radio" id="year@(y)" name="Year" value="@y">
+                }
+                <label for="year@(y)">@yearNames[y - 1]</label>
+            }
+        </div>
+
+        <div class="form-group">
+            <label for="phone">رقم الجوال (اختياري، يظهر للمشترين)</label>
+            <input type="tel" id="phone" name="Phone" value="@Model?.Phone" placeholder="05XXXXXXXX" pattern="05[0-9]{8}">
+        </div>
+
+        <div class="form-group choice-group">
+            <input type="checkbox" id="agree" name="agree" value="yes" required>
+            <label for="agree">أوافق على قواعد تبادل الكتب وعلى ظهور بريدي ورقم جوالي للمشترين <span class="required">*</span></label>
+        </div>
+
+        <div class="form-group btn-row">
+            <input type="submit" value="إنشاء الحساب" class="btn-primary">
+            <input type="reset" value="مسح الحقول" class="btn-primary">
+        </div>
+
+        <p class="form-note">لديك حساب بالفعل؟ <a asp-controller="Account" asp-action="Login">تسجيل الدخول</a></p>
+
+    </form>
+</section>

@@ -4,17 +4,15 @@ using UsedTextbookExchange.Models;
 
 namespace UsedTextbookExchange.Controllers
 {
-    public class AccountController : Controller
+    public class AccountController : SellerSessionController
     {
-        private readonly ApplicationDbContext _context;
-
-        public AccountController(ApplicationDbContext context)
+        public AccountController(ApplicationDbContext context) : base(context)
         {
-            _context = context;
         }
 
-        public IActionResult Signup()
+        public async Task<IActionResult> Signup()
         {
+            await GetLoggedInEmail();
             return View();
         }
 
@@ -48,8 +46,13 @@ namespace UsedTextbookExchange.Controllers
             return View(seller);
         }
 
-        public IActionResult Login()
+        public async Task<IActionResult> Login()
         {
+            if (await GetLoggedInEmail() != null)
+            {
+                return RedirectToAction("Index", "Books");
+            }
+
             ViewBag.RememberedEmail = Request.Cookies["RememberEmail"];
             return View();
         }
@@ -72,32 +75,44 @@ namespace UsedTextbookExchange.Controllers
 
             if (rememberMe != null)
             {
-                CookieOptions options = new CookieOptions
-                {
-                    Expires = DateTime.Now.AddDays(15),
-                    HttpOnly = true,
-                    Secure = true,
-                    SameSite = SameSiteMode.Strict
-                };
-                Response.Cookies.Append("RememberEmail", seller.Email, options);
+                SetCookies("RememberEmail", seller.Email);
+
+                string token = Guid.NewGuid().ToString();
+                seller.RememberToken = token;
+                await _context.SaveChangesAsync();
+                SetCookies("RememberToken", token);
             }
             else
             {
                 Response.Cookies.Delete("RememberEmail");
+                Response.Cookies.Delete("RememberToken");
             }
 
             return RedirectToAction("Index", "Books");
         }
 
-        public IActionResult Logout()
+        public async Task<IActionResult> Logout()
         {
+            string? email = await GetLoggedInEmail();
+            if (email != null)
+            {
+                var seller = await _context.Seller.FirstOrDefaultAsync(s => s.Email == email);
+                if (seller != null)
+                {
+                    seller.RememberToken = null;
+                    await _context.SaveChangesAsync();
+                }
+            }
+
             HttpContext.Session.Clear();
+            Response.Cookies.Delete("RememberToken");
+            SetCookies("userName", "guest");
             return RedirectToAction("Index", "Home");
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            if (HttpContext.Session.GetString("SellerEmail") == null)
+            if (await GetLoggedInEmail() == null)
             {
                 return RedirectToAction("Login");
             }
@@ -105,12 +120,6 @@ namespace UsedTextbookExchange.Controllers
             ViewBag.sessionName = HttpContext.Session.GetString("SellerName");
             ViewBag.sessionEmail = HttpContext.Session.GetString("SellerEmail");
             return View();
-        }
-
-        private void SetSession(Seller seller)
-        {
-            HttpContext.Session.SetString("SellerEmail", seller.Email);
-            HttpContext.Session.SetString("SellerName", seller.FullName);
         }
     }
 }

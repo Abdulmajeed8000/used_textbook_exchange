@@ -4,19 +4,15 @@ using UsedTextbookExchange.Models;
 
 namespace UsedTextbookExchange.Controllers
 {
-
-    public class BooksController : Controller
+    public class BooksController : SellerSessionController
     {
-        private readonly ApplicationDbContext _context;
-
-        public BooksController(ApplicationDbContext context)
+        public BooksController(ApplicationDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<IActionResult> Index()
         {
-            string? email = HttpContext.Session.GetString("SellerEmail");
+            string? email = await GetLoggedInEmail();
             if (email == null)
             {
                 return RedirectToAction("Login", "Account");
@@ -28,6 +24,8 @@ namespace UsedTextbookExchange.Controllers
 
         public async Task<IActionResult> Details(int? id)
         {
+            await GetLoggedInEmail();
+
             if (id == null)
             {
                 return NotFound();
@@ -42,9 +40,9 @@ namespace UsedTextbookExchange.Controllers
             return View(book);
         }
 
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            if (HttpContext.Session.GetString("SellerEmail") == null)
+            if (await GetLoggedInEmail() == null)
             {
                 return RedirectToAction("Login", "Account");
             }
@@ -55,7 +53,7 @@ namespace UsedTextbookExchange.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Title,Author,CourseCode,Condition,Price,SellerPhone,Notes")] Book book)
         {
-            string? email = HttpContext.Session.GetString("SellerEmail");
+            string? email = await GetLoggedInEmail();
             if (email == null)
             {
                 return RedirectToAction("Login", "Account");
@@ -82,7 +80,7 @@ namespace UsedTextbookExchange.Controllers
 
         public async Task<IActionResult> Edit(int? id)
         {
-            string? email = HttpContext.Session.GetString("SellerEmail");
+            string? email = await GetLoggedInEmail();
             if (email == null)
             {
                 return RedirectToAction("Login", "Account");
@@ -111,7 +109,7 @@ namespace UsedTextbookExchange.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Author,CourseCode,Condition,Price,SellerPhone,Notes")] Book book)
         {
-            string? email = HttpContext.Session.GetString("SellerEmail");
+            string? email = await GetLoggedInEmail();
             if (email == null)
             {
                 return RedirectToAction("Login", "Account");
@@ -159,7 +157,7 @@ namespace UsedTextbookExchange.Controllers
 
         public async Task<IActionResult> Delete(int? id)
         {
-            string? email = HttpContext.Session.GetString("SellerEmail");
+            string? email = await GetLoggedInEmail();
             if (email == null)
             {
                 return RedirectToAction("Login", "Account");
@@ -188,7 +186,7 @@ namespace UsedTextbookExchange.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            string? email = HttpContext.Session.GetString("SellerEmail");
+            string? email = await GetLoggedInEmail();
             if (email == null)
             {
                 return RedirectToAction("Login", "Account");

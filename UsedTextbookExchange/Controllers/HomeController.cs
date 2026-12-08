@@ -5,17 +5,16 @@ using UsedTextbookExchange.Models;
 
 namespace UsedTextbookExchange.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController : SellerSessionController
     {
-        private readonly ApplicationDbContext _context;
-
-        public HomeController(ApplicationDbContext context)
+        public HomeController(ApplicationDbContext context) : base(context)
         {
-            _context = context;
         }
 
         public async Task<IActionResult> Index(string? searchBook)
         {
+            await GetLoggedInEmail();
+
             string? sellerName = HttpContext.Session.GetString("SellerName");
             if (sellerName != null)
             {
@@ -39,8 +38,9 @@ namespace UsedTextbookExchange.Controllers
             return View(results);
         }
 
-        public IActionResult About()
+        public async Task<IActionResult> About()
         {
+            await GetLoggedInEmail();
             return View();
         }
 
@@ -48,18 +48,6 @@ namespace UsedTextbookExchange.Controllers
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
-
-        private void SetCookies(string cookieName, string cookieValue)
-        {
-            CookieOptions options = new CookieOptions
-            {
-                Expires = DateTime.Now.AddDays(15),
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict
-            };
-            Response.Cookies.Append(cookieName, cookieValue, options);
         }
     }
 }

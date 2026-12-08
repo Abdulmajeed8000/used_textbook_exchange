@@ -10,6 +10,7 @@
         public string Password { get; set; } = "";      
         public string Major { get; set; } = "";        
         public int Year { get; set; }                   
-        public string? Phone { get; set; }            
+        public string? Phone { get; set; }
+        public string? RememberToken { get; set; }      // secret "remember me" code (null = not remembered)
     }
 }

@@ -14,11 +14,8 @@ namespace UsedTextbookExchange.Controllers
             _context = context;
         }
 
-        // GET: /  or  /Home/Index?searchBook=CPIS
-        // Shows all books from the database, or only the ones matching the search.
         public async Task<IActionResult> Index(string? searchBook)
         {
-            // Cookies (slides 177-179): the visitor's name (or "guest") and their browser
             string? sellerName = HttpContext.Session.GetString("SellerName");
             if (sellerName != null)
             {
@@ -30,7 +27,6 @@ namespace UsedTextbookExchange.Controllers
             }
             SetCookies("browserName", Request.Headers["User-Agent"].ToString());
 
-            // Search (slides 140-146): filter by book title or course code
             ViewBag.SearchBook = searchBook;
             if (string.IsNullOrEmpty(searchBook))
             {
@@ -43,7 +39,6 @@ namespace UsedTextbookExchange.Controllers
             return View(results);
         }
 
-        // GET: /Home/About
         public IActionResult About()
         {
             return View();
@@ -55,15 +50,14 @@ namespace UsedTextbookExchange.Controllers
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
-        // Creates a cookie in the visitor's browser (slide 177)
         private void SetCookies(string cookieName, string cookieValue)
         {
             CookieOptions options = new CookieOptions
             {
-                Expires = DateTime.Now.AddDays(15),   // cookie expires in 15 days
-                HttpOnly = true,                      // JavaScript cannot read it
-                Secure = true,                        // only sent over HTTPS
-                SameSite = SameSiteMode.Strict        // only sent from our own site
+                Expires = DateTime.Now.AddDays(15),
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict
             };
             Response.Cookies.Append(cookieName, cookieValue, options);
         }

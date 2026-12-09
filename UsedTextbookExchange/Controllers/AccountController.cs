@@ -54,6 +54,7 @@ namespace UsedTextbookExchange.Controllers
             }
 
             ViewBag.RememberedEmail = Request.Cookies["RememberEmail"];
+            ViewBag.RememberChecked = Request.Cookies["RememberEmail"];
             return View();
         }
 
@@ -68,6 +69,7 @@ namespace UsedTextbookExchange.Controllers
             {
                 ViewBag.Error = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
                 ViewBag.RememberedEmail = userEmail;
+                ViewBag.RememberChecked = rememberMe;
                 return View();
             }
 

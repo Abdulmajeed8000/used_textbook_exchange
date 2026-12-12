@@ -91,9 +91,9 @@
         function validate() {
             var passwordOk = checkPassword('password', 'passwordError');
             var matchOk = checkPasswordMatch('password', 'confirmPassword', 'confirmPasswordError');
-            var nameOk = checkRequired('fullName', 'fullNameError')
-            var emailOk = checkRequired('email', 'emailError')
-            var majorOk = checkRequired('major', 'majorError')
+            var nameOk = checkRequired('fullName', 'fullNameError');
+            var emailOk = checkRequired('email', 'emailError');
+            var majorOk = checkRequired('major', 'majorError');
 
             if (nameOk == true && emailOk == true && passwordOk == true && matchOk == true && majorOk == true) {
                 return true;

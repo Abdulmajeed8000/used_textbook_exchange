@@ -29,6 +29,7 @@
         function validateLoginForm() {
             var password = document.getElementById("userPassword").value;
             var loginMsg = document.getElementById("loginErrorMsg");
+            var emailOk = checkRequired('userEmail', 'userEmailError');
 
             if (password == "" || password.length < 8) {
                 loginMsg.style.display = "block";
@@ -44,7 +45,7 @@
                 document.getElementById("userPassword").style.borderColor = "#ccc";
             }
 
-            return true;
+            return emailOk;
         }
     </script>
 }

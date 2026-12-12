@@ -45,7 +45,16 @@
         }
 
         function validate() {
-            return checkPrice('price', 'priceError');
+            var titleOk = checkRequired('bookTitle', 'bookTitleError');
+            var courseOk = checkRequired('courseCode', 'courseCodeError');
+            var conditionOk = checkRequired('condition', 'conditionError');
+            var priceOk = checkPrice('price', 'priceError');
+
+            if (titleOk == true && courseOk == true && conditionOk == true && priceOk == true) {
+                return true;
+            } else {
+                return false;
+            }
         }
     </script>
 }
